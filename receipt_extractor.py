@@ -83,8 +83,8 @@ def encode_image(image_path: str) -> tuple[str, str]:
         
     return encoded_string, mime_type
 
-def extract_receipt_details(image_path: str) -> dict:
-    """Extract receipt information from an image using a LangChain v1 agent and Google Vertex AI."""
+def extract_receipt_details_from_base64(encoded_image: str, mime_type: str) -> dict:
+    """Extract receipt information from a base64 encoded image using a LangChain v1 agent and Google Vertex AI."""
     # Ensure Vertex AI flag is set for the google-genai library
     os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "true"
 
@@ -116,9 +116,6 @@ def extract_receipt_details(image_path: str) -> dict:
         temperature=0.0,
         response_mime_type="application/json"
     )
-
-    # Encode receipt image
-    encoded_image, mime_type = encode_image(image_path)
 
     # Construct the multimodal message
     message = HumanMessage(
@@ -176,6 +173,12 @@ def extract_receipt_details(image_path: str) -> dict:
         print(f"[WARNING] Failed to parse agent response as JSON: {parse_err}")
         print(f"[WARNING] Raw response was: {raw_response}")
         return {"raw_response": raw_response}
+
+def extract_receipt_details(image_path: str) -> dict:
+    """Extract receipt information from an image using a LangChain v1 agent and Google Vertex AI."""
+    # Encode receipt image
+    encoded_image, mime_type = encode_image(image_path)
+    return extract_receipt_details_from_base64(encoded_image, mime_type)
 
 def main():
     parser = argparse.ArgumentParser(description="Extract structured receipt data using Google Vertex AI.")
